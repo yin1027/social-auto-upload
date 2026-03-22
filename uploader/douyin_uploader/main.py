@@ -198,7 +198,7 @@ class DouYinVideo(object):
             if 'semi-switch-checked' not in await page.eval_on_selector(third_part_element, 'div => div.className'):
                 await page.locator(third_part_element).locator('input.semi-switch-native-control').click()
 
-        if self.publish_date != 0:
+        if self.publish_date is not None:
             await self.set_schedule_time_douyin(page, self.publish_date)
 
         # 判断视频是否发布成功

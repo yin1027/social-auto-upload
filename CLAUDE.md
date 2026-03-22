@@ -91,6 +91,30 @@ python cli_main.py <platform> <account_name> login
 python cli_main.py <platform> <account_name> upload <video_file> [-pt {0,1}] [-t YYYY-MM-DD HH:MM]
 ```
 
+## Bug Fixes and Known Issues
+
+### Fix: publish_date=None causes strftime error (2026-03-22)
+
+**Issue:** When uploading a video with immediate publish (no schedule), the upload fails with error:
+```
+Error uploading video: 'NoneType' object has no attribute 'strftime'
+```
+
+**Root Cause:** In `uploader/douyin_uploader/main.py` line 201, the condition was:
+```python
+if self.publish_date != 0:
+```
+When `publish_date` is `None` (immediate publish), this condition evaluates to `True`, causing `set_schedule_time_douyin()` to be called with `None`, which then tries to call `None.strftime()`.
+
+**Fix:** Changed the condition to:
+```python
+if self.publish_date is not None:
+```
+
+**File:** `uploader/douyin_uploader/main.py` line 201
+
+---
+
 ## Development Conventions
 
 *   The backend code is located in the root directory and the `myUtils` and `uploader` directories.
